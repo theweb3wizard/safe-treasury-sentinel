@@ -1,0 +1,15 @@
+DEMO-001-1767225600 | HIGH 90 | New pending multisig transaction
+DEMO-002-1767225600 | CRITICAL 98 | Safe delegate configuration changed
+DEMO-003-1767225600 | INFO 10 | Incoming treasury transfer detected
+DEMO-004-1767225600 | HIGH 88 | Blockchain reorganisation detected
+DEMO-005-1767225600 | CRITICAL 99 | New pending multisig transaction
+
+Synthetic incident
+Incident: DEMO-005-1767225600
+Observed at: 2026-01-01T00:00:00.000Z
+Severity and score: CRITICAL 99
+Proposed destination: 0x1111111111111111111111111111111111111111
+Proposed value (wei): 2500000000000000000
+Evidence: The Safe transaction uses DELEGATECALL operation. This requires specialist review. Transaction value exceeds the configured native-asset threshold.
+Review required: true
+Operator next action: Pause signing and execution. Ask a Safe specialist to verify the target contract, decoded calldata and intended effects against the approved proposal before proceeding.

@@ -367,7 +367,7 @@ See [`docs/SECURITY-AND-LIMITATIONS.md`](docs/SECURITY-AND-LIMITATIONS.md).
 
 ## How to test the proof
 
-The workflow contains a manual trigger named **`Run Demo Scenarios (No Blockchain Credentials Needed)`**. It creates four synthetic cases for the policy engine:
+The workflow contains a manual trigger named **`Run Demo Scenarios (No Blockchain Credentials Needed)`**. It creates five synthetic cases for the policy engine.
 
 | Demo case | Expected policy result |
 |---|---|
@@ -375,10 +375,16 @@ The workflow contains a manual trigger named **`Run Demo Scenarios (No Blockchai
 | New delegate event | Critical severity |
 | Incoming ETH transfer | Informational severity |
 | Chain reorganisation notice | High severity |
+| Pending `DELEGATECALL` to an approved destination, above the configured native-value limit | Critical severity (99), with both reasons recorded |
 
-These are expected results from the configured rules, not evidence that the workflow has passed live runtime testing. The AI explanation stage still needs a working OpenAI credential. The synthetic demo does not test Safe API connectivity, live webhook authentication, Telegram delivery, or live blockchain data.
+From the repository root, use Node.js 20 or later to run the dependency-free policy replay and tests.
 
-Follow [`docs/TESTING.md`](docs/TESTING.md) to record actual results.
+```sh
+node --test test/policy-replay.test.cjs
+node scripts/replay-policy.cjs
+```
+
+The replay runs the workflow's embedded scenario generator and deterministic event policy. It checks the same two Code nodes used by the n8n manual demo. See the [saved synthetic incident](docs/policy-replay-output.txt) and the [test scope and rollback steps](docs/TESTING.md#a-synthetic-demonstration).
 
 ---
 

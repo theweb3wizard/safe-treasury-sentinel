@@ -8,7 +8,7 @@ Run the manual trigger:
 
 `Run Demo Scenarios (No Blockchain Credentials Needed)`
 
-It generates four synthetic cases. Expected deterministic policy outcomes are:
+It generates five synthetic cases. The table shows the expected policy outcomes.
 
 | Scenario | Expected severity | Why |
 |---|---|---|
@@ -16,10 +16,26 @@ It generates four synthetic cases. Expected deterministic policy outcomes are:
 | New delegate event | CRITICAL | A Safe delegate change requires human verification |
 | Incoming ETH transfer | INFO | Incoming transfer is recorded as informational activity |
 | Reorganisation notice | HIGH | A chain reorganisation requires affected event reconciliation |
+| Pending `DELEGATECALL` to an approved destination, with value above the configured limit | CRITICAL (99) | Both the operation and the value require review |
 
-The expected values are derived from the policy rules in the workflow. They are not a claim that these cases have been executed successfully on a live n8n instance.
+### Offline policy replay
 
-The workflow's demo path still connects to the AI Agent. A working OpenAI credential is required to test the complete AI explanation output. The demo does not test Safe API access, webhook authentication, or Telegram delivery.
+From the repository root, use Node.js 20 or later.
+
+```sh
+node --test test/policy-replay.test.cjs
+node scripts/replay-policy.cjs
+```
+
+The replay parses the workflow JSON, checks the two connections from the demo trigger through the event policy, and runs the same two embedded Code nodes. It supplies a fixed clock and the policy node's `$input.all()`. The [saved output](policy-replay-output.txt) includes a synthetic incident and a human next action supplied by the replay script.
+
+With the same fifth input, the previous policy returned **HIGH 99** because the value rule overwrote the severity. The fixed policy returns **CRITICAL 99**. Both policy reasons appear in both runs. All four tests pass with the fix, including the approved-destination `CALL` at the configured limit (MEDIUM, score 58) and one wei above it (HIGH, score 88).
+
+The offline replay covers those two Code nodes only. Workflow import and execution in n8n, live Safe data and API access, webhook handling, Data Tables, AI output, and Telegram delivery remain unverified. The complete n8n demo path uses the AI Agent and needs a working OpenAI credential for that stage.
+
+### Rollback
+
+Before merge, close the pull request to discard the proposed change. After merge, revert the policy replay change through a new pull request. If an operator later imports the updated workflow into n8n, use the prior approved export to roll back that deployment.
 
 ## B. Structural checks before live testing
 
